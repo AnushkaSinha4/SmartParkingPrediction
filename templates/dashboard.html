@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <title>ParkOS — Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* ── Extra dashboard styles ── */
+        
+        .slot-who {
+            font-size: 8px;
+            color: var(--amber);
+            font-family: var(--font-mono);
+            max-width: 60px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            text-align: center;
+        }
+        /* Donut gauge */
+        
+        .gauge-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            width: 130px;
+            height: 130px;
+            margin: 0 auto 14px;
+        }
+        
+        .gauge-svg {
+            transform: rotate(-90deg);
+        }
+        
+        .gauge-bg {
+            fill: none;
+            stroke: var(--border);
+            stroke-width: 10;
+        }
+        
+        .gauge-arc {
+            fill: none;
+            stroke: var(--green);
+            stroke-width: 10;
+            stroke-linecap: round;
+            stroke-dasharray: 0 327;
+            transition: stroke-dasharray .8s cubic-bezier(.4, 0, .2, 1), stroke .4s;
+        }
+        
+        .gauge-label {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: var(--font-head);
+            font-size: 22px;
+            font-weight: 900;
+            color: #fff;
+        }
+        /* Zone bars */
+        
+        .zone-bar-track {
+            height: 6px;
+            background: var(--border);
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        
+        .zone-bar-fill {
+            height: 100%;
+            border-radius: 3px;
+            background: var(--green);
+            transition: width .6s ease;
+        }
+        /* Analytics insight cards */
+        
+        .insight-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .insight-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+            text-align: center;
+        }
+        
+        .insight-val {
+            font-family: var(--font-head);
+            font-size: 28px;
+            font-weight: 900;
+            color: #fff;
+        }
+        
+        .insight-val.g {
+            color: var(--green);
+        }
+        
+        .insight-val.r {
+            color: var(--red);
+        }
+        
+        .insight-val.a {
+            color: var(--amber);
+        }
+        
+        .insight-val.b {
+            color: var(--accent);
+        }
+        
+        .insight-lbl {
+            font-size: 11px;
+            color: var(--text-3);
+            letter-spacing: .5px;
+            margin-top: 3px;
+        }
+        /* Model info */
+        
+        .model-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .model-item {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+        }
+        
+        .model-key {
+            font-family: var(--font-mono);
+            font-size: 10px;
+            color: var(--text-3);
+            letter-spacing: 1px;
+            margin-bottom: 6px;
+        }
+        
+        .model-val {
+            font-size: 15px;
+            font-weight: 600;
+            color: var(--text);
+        }
+        
+        .field select,
+        .field input[type="datetime-local"] {
+            width: 100%;
+            background: rgba(8, 15, 35, .95);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 14px 16px;
+            color: var(--text);
+            font-size: 15px;
+            outline: none;
+            transition: .25s;
+        }
+        
+        .field select:focus,
+        .field input[type="datetime-local"]:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(59, 126, 255, .15);
+        }
+        
+        .field select option {
+            background: #0b1020;
+            color: white;
+        }
+        
+        .chip-row {
+            display: flex;
+            gap: 6px;
+            margin-top: 4px;
+        }
+        /* Peak chart box */
+        
+        .peak-box {
+            height: 240px;
+            position: relative;
+        }
+        /* Responsive */
+        
+        @media(max-width:960px) {
+            .insight-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .model-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-shell">
+
+        <!-- ════════════════ SIDEBAR ════════════════ -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sb-logo">
+                <div class="sb-logo-mark">🅿</div>
+                Park<span style="color:var(--green)">OS</span>
+            </div>
+
+            <div class="sb-section">Dashboards</div>
+            <nav class="sb-nav">
+                <a class="sb-item active" id="navOverview" data-panel onclick="navTo('Overview')">
+                    <span class="sb-icon">📊</span>Overview
+                </a>
+                <a class="sb-item" id="navAnalytics" data-panel onclick="navTo('Analytics')">
+                    <span class="sb-icon">📈</span>Analytics
+                </a>
+                <a class="sb-item" id="navPrediction" data-panel onclick="navTo('Prediction')">
+                    <span class="sb-icon">🤖</span>Prediction
+                </a>
+            </nav>
+
+            <div class="sb-section">Filter by Zone</div>
+            <nav class="sb-nav">
+                <a class="sb-item" onclick="setZone('all')"><span class="sb-icon">🗺️</span>All Zones</a>
+                <a class="sb-item" onclick="setZone('A')"><span class="sb-icon">🅰️</span>Zone A (1–6)</a>
+                <a class="sb-item" onclick="setZone('B')"><span class="sb-icon">🅱️</span>Zone B (7–12)</a>
+            </nav>
+
+            <div class="sb-spacer"></div>
+
+            <div class="sb-footer">
+                <div class="sim-card">
+                    <div class="sim-label">TRAFFIC ENGINE</div>
+                    <button class="btn-simulate" id="simBtn" onclick="simulateTraffic()">⚡ Simulate Traffic</button>
+                    <div style="font-size:10px;color:var(--text-3);margin-top:8px;line-height:1.5;font-family:var(--font-mono)">
+                        Uses time-of-day curves.<br>No threading — API triggered.
+                    </div>
+                </div>
+                <a href="/" style="display:flex;align-items:center;gap:8px;margin-top:14px;font-size:13px;color:var(--text-3);text-decoration:none;padding:8px 4px;border-radius:8px;transition:.2s" onmouseover="this.style.color='var(--green)'" onmouseout="this.style.color='var(--text-3)'">
+      ← Landing Page
+    </a>
+            </div>
+        </aside>
+
+        <!-- ════════════════ TOPBAR ════════════════ -->
+        <header class="topbar">
+            <div class="topbar-left">
+                <button id="menuBtn" onclick="toggleSidebar()" style="background:none;border:none;cursor:pointer;padding:4px;color:var(--text-2);font-size:20px;display:none">☰</button>
+                <div class="page-title" id="pageTitle">Overview</div>
+                <div class="live-badge">
+                    <div class="live-dot"></div>LIVE · Auto-refresh 8s</div>
+            </div>
+            <div class="topbar-right">
+                <div class="last-upd" id="lastUpd">Connecting…</div>
+                <div class="icon-btn" title="Refresh now" onclick="fetchSlots();fetchPrediction();">🔄</div>
+                <div class="icon-btn" title="Simulate" onclick="simulateTraffic()">⚡</div>
+            </div>
+        </header>
+
+        <!-- ════════════════ CONTENT ════════════════ -->
+        <main class="main-content">
+
+            <!-- ──────── OVERVIEW PANEL ──────── -->
+            <div id="panelOverview" style="display:contents">
+
+                <!-- Stats Row -->
+                <div class="stats-row">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <div class="stat-icon blue">🅿</div>
+                            <span class="stat-pill pill-nu">TOTAL</span>
+                        </div>
+                        <div class="stat-value" style="color:var(--accent)">12</div>
+                        <div class="stat-label">Parking Bays</div>
+                        <div class="stat-bar">
+                            <div class="stat-bar-fill" style="width:100%;background:var(--accent)"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card" data-accent="green">
+                        <div class="stat-top">
+                            <div class="stat-icon green">✅</div>
+                            <span class="stat-pill pill-up" id="freePill">—</span>
+                        </div>
+                        <div class="stat-value green" id="sFree">—</div>
+                        <div class="stat-label">Available Now</div>
+                        <div class="stat-bar">
+                            <div class="stat-bar-fill" id="barFree" style="background:var(--green)"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card" data-accent="red">
+                        <div class="stat-top">
+                            <div class="stat-icon red">🚗</div>
+                            <span class="stat-pill pill-dn">BUSY</span>
+                        </div>
+                        <div class="stat-value red" id="sOcc">—</div>
+                        <div class="stat-label">Occupied</div>
+                        <div class="stat-bar">
+                            <div class="stat-bar-fill" id="barOcc" style="background:var(--red)"></div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card" data-accent="amber">
+                        <div class="stat-top">
+                            <div class="stat-icon amber">📊</div>
+                            <span class="stat-pill pill-nu">LOAD</span>
+                        </div>
+                        <div class="stat-value" id="sPct">—</div>
+                        <div class="stat-label">Occupancy %</div>
+                        <div class="stat-bar">
+                            <div class="stat-bar-fill" id="barPct" style="background:linear-gradient(90deg,var(--green),var(--red))"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Mid: Slot grid + right column -->
+                <div class="mid-row">
+
+                    <!-- Slot grid -->
+                    <div class="panel">
+                        <div class="section-hd">
+                            <div class="section-title">🅿 Bay Status</div>
+                            <div class="zone-tabs">
+                                <button class="ztab active" id="ztabAll" onclick="setZone('all')">All</button>
+                                <button class="ztab" id="ztabA" onclick="setZone('A')">Zone A</button>
+                                <button class="ztab" id="ztabB" onclick="setZone('B')">Zone B</button>
+                            </div>
+                        </div>
+                        <div class="slot-grid" id="slotGrid"></div>
+                        <div style="display:flex;gap:22px;margin-top:18px;padding-top:16px;border-top:1px solid var(--border)">
+                            <div style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-3)"><span style="color:var(--green)">🟢</span>Free — click to reserve</div>
+                            <div style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-3)"><span style="color:var(--red)">🔴</span>Occupied — click to release/free</div>
+                            <div style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-3)"><span style="color:var(--amber)">🟡</span>Reserved - click to check-in</div>
+                        </div>
+                    </div>
+
+                    <!-- Right column -->
+
+                    <div style="display:flex;flex-direction:column;gap:16px">
+
+                        <!-- Gauge + zone summary -->
+                        <div class="panel" style="padding:22px">
+                            <div class="section-title" style="margin-bottom:16px">📡 Live Load</div>
+                            <div class="gauge-wrap">
+                                <svg class="gauge-svg" width="130" height="130" viewBox="0 0 130 130">
+            <circle class="gauge-bg"  cx="65" cy="65" r="52"/>
+            <circle class="gauge-arc" cx="65" cy="65" r="52" id="occArc"/>
+          </svg>
+                                <div class="gauge-label" id="arcPct">—</div>
+                            </div>
+
+                            <div class="zone-cards" style="margin-bottom:0">
+                                <div class="zone-c">
+                                    <div class="zone-name">ZONE A</div>
+                                    <div class="zone-num" id="zaFree">—</div>
+                                    <div class="zone-sub">free of <span id="zaTotal">6</span></div>
+                                    <div class="zone-bar-track">
+                                        <div class="zone-bar-fill" id="zaBar"></div>
+                                    </div>
+                                </div>
+                                <div class="zone-c">
+                                    <div class="zone-name">ZONE B</div>
+                                    <div class="zone-num" id="zbFree">—</div>
+                                    <div class="zone-sub">free of <span id="zbTotal">6</span></div>
+                                    <div class="zone-bar-track">
+                                        <div class="zone-bar-fill" id="zbBar"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- AI Prediction -->
+                        <div class="panel ai-panel" style="padding:20px">
+                            <div class="section-title" style="margin-bottom:14px">🤖 AI Prediction</div>
+                            <div class="demand-block Low" id="demandBlock">
+                                <div class="demand-tag">CURRENT DEMAND</div>
+                                <div class="demand-level" id="demandLevel">Loading…</div>
+                                <div class="demand-row">
+                                    <span id="demandDay">—</span>
+                                    <span id="predPct">—</span>
+                                </div>
+                                <div class="demand-pbar">
+                                    <div class="demand-pfill" id="predFill" style="width:0%"></div>
+                                </div>
+                                <div style="font-family:var(--font-mono);font-size:11px;color:var(--text-3)" id="predConf">—</div>
+                            </div>
+                            <div class="section-title" style="font-size:14px;margin:14px 0 10px">Next Hours</div>
+                            <div class="forecast-list" id="forecastList"></div>
+                        </div>
+
+                    </div>
+                </div>
+                <!-- /mid-row -->
+
+                <!-- Charts row -->
+                <div class="charts-row">
+                    <div class="panel">
+                        <div class="section-hd">
+                            <div class="section-title">📈 Hourly Avg Occupancy</div>
+                            <span class="section-tag">30-day history</span>
+                        </div>
+                        <div class="chart-box"><canvas id="hourlyChart"></canvas></div>
+                    </div>
+                    <div class="panel">
+                        <div class="section-hd">
+                            <div class="section-title">📅 Day of Week</div>
+                            <span class="section-tag">avg %</span>
+                        </div>
+                        <div class="chart-box"><canvas id="dailyChart"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- Heatmap -->
+                <div class="panel">
+                    <div class="section-hd">
+                        <div class="section-title">🔥 Weekly Heatmap</div>
+                        <span class="section-tag">avg occupancy · hover for details</span>
+                    </div>
+                    <div class="heatmap-grid" id="heatmapWrap">
+                        <div class="hm-h"></div>
+                        <div class="hm-h">Night</div>
+                        <div class="hm-h">Morning</div>
+                        <div class="hm-h">Afternoon</div>
+                        <div class="hm-h">Evening</div>
+                    </div>
+                </div>
+
+            </div>
+            <!-- /panelOverview -->
+
+            <!-- ──────── ANALYTICS PANEL ──────── -->
+            <div id="panelAnalytics" style="display:none">
+
+                <!-- Insight cards -->
+                <div class="panel">
+                    <div class="section-title" style="margin-bottom:18px">📊 Analytics Summary</div>
+                    <div class="insight-grid">
+                        <div class="insight-card">
+                            <div class="insight-val b" id="aAvg">—</div>
+                            <div class="insight-lbl">AVG OCCUPANCY</div>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-val r" id="aPeak">—</div>
+                            <div class="insight-lbl">PEAK OCCUPANCY</div>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-val g" id="aLow">—</div>
+                            <div class="insight-lbl">LOWEST HOUR</div>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-val a" id="aPeakHr">—</div>
+                            <div class="insight-lbl">PEAK HOUR</div>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-val r" id="aBusiest">—</div>
+                            <div class="insight-lbl">BUSIEST DAY</div>
+                        </div>
+                        <div class="insight-card">
+                            <div class="insight-val g" id="aQuietest">—</div>
+                            <div class="insight-lbl">QUIETEST DAY</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts -->
+                <div class="charts-row">
+                    <div class="panel">
+                        <div class="section-hd">
+                            <div class="section-title">📈 Hourly Occupancy Curve</div>
+                            <span class="section-tag">all time avg</span>
+                        </div>
+                        <div class="chart-box"><canvas id="hourlyChart2"></canvas></div>
+                    </div>
+                    <div class="panel">
+                        <div class="section-hd">
+                            <div class="section-title">📅 Day-of-Week Trend</div>
+                            <span class="section-tag">avg %</span>
+                        </div>
+                        <div class="chart-box"><canvas id="dailyChart2"></canvas></div>
+                    </div>
+                </div>
+
+                <!-- Peak hours + heatmap -->
+                <div class="charts-row">
+                    <div class="panel">
+                        <div class="section-hd">
+                            <div class="section-title">🏆 Top 8 Busiest Hours</div>
+                            <span class="section-tag">ranked by avg occupancy</span>
+                        </div>
+                        <div class="peak-box"><canvas id="peakChart"></canvas></div>
+                    </div>
+                    <div class="panel">
+                        <div class="section-hd">
+                            <div class="section-title">🔥 Heatmap</div>
+                            <span class="section-tag">day × time period</span>
+                        </div>
+                        <div class="heatmap-grid" id="heatmapWrap2">
+                            <div class="hm-h"></div>
+                            <div class="hm-h">Night</div>
+                            <div class="hm-h">Morning</div>
+                            <div class="hm-h">Afternoon</div>
+                            <div class="hm-h">Evening</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <!-- /panelAnalytics -->
+
+            <!-- ──────── PREDICTION PANEL ──────── -->
+            <div id="panelPrediction" style="display:none">
+
+                <div class="mid-row">
+
+                    <!-- Left: live prediction -->
+                    <div style="display:flex;flex-direction:column;gap:18px">
+
+                        <div class="panel">
+                            <div class="section-title" style="margin-bottom:18px;font-size:19px">🤖 AI Demand Forecast</div>
+                            <div class="demand-block Low" id="demandBlock2">
+                                <div class="demand-tag">CURRENT PREDICTION</div>
+                                <div class="demand-level" style="font-size:40px" id="demandLevel2">—</div>
+                                <div class="demand-row">
+                                    <span id="demandDay2">—</span>
+                                    <span id="predPct2">—</span>
+                                </div>
+                                <div class="demand-pbar" style="height:8px;margin:12px 0">
+                                    <div class="demand-pfill" id="predFill2" style="width:0%"></div>
+                                </div>
+                                <div style="font-family:var(--font-mono);font-size:12px;color:var(--text-3)" id="predConf2">—</div>
+                            </div>
+
+                            <div class="section-title" style="font-size:15px;margin:20px 0 12px">8-Hour Forecast</div>
+                            <div class="forecast-list" id="forecastList2"></div>
+                        </div>
+
+                        <!-- Reserved stat -->
+                        <div class="panel" style="padding:20px">
+                            <div class="section-title" style="margin-bottom:14px">🎫 Reserved Bays</div>
+                            <div style="display:flex;align-items:center;gap:20px">
+                                <div style="font-family:var(--font-head);font-size:64px;font-weight:900;color:var(--amber);line-height:1" id="sResv">—</div>
+                                <div>
+                                    <div style="font-size:14px;color:var(--text-2);margin-bottom:6px">bays currently reserved</div>
+                                    <div class="stat-bar" style="width:160px">
+                                        <div class="stat-bar-fill" id="barResv" style="background:var(--amber)"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Right: model info -->
+                    <div class="panel" style="padding:28px">
+                        <div class="section-title" style="margin-bottom:22px">ℹ️ Model Details</div>
+                        <div class="model-grid">
+                            <div class="model-item">
+                                <div class="model-key">ALGORITHM</div>
+                                <div class="model-val">Decision Tree</div>
+                            </div>
+                            <div class="model-item">
+                                <div class="model-key">MAX DEPTH</div>
+                                <div class="model-val">6 levels</div>
+                            </div>
+                            <div class="model-item" style="grid-column:1/-1">
+                                <div class="model-key">INPUT FEATURES</div>
+                                <div class="model-val" style="margin-top:6px;display:flex;gap:8px;flex-wrap:wrap">
+                                    <span style="background:rgba(59,126,255,.14);color:var(--accent);padding:4px 12px;border-radius:100px;font-size:13px;font-weight:600">hour (0–23)</span>
+                                    <span style="background:rgba(59,126,255,.14);color:var(--accent);padding:4px 12px;border-radius:100px;font-size:13px;font-weight:600">day of week (0–6)</span>
+                                </div>
+                            </div>
+                            <div class="model-item" style="grid-column:1/-1">
+                                <div class="model-key">OUTPUT LABELS</div>
+                                <div class="chip-row">
+                                    <span style="background:rgba(34,217,132,.13);color:var(--green);padding:5px 14px;border-radius:100px;font-size:13px;font-weight:700">Low &lt;35%</span>
+                                    <span style="background:rgba(245,166,35,.12);color:var(--amber);padding:5px 14px;border-radius:100px;font-size:13px;font-weight:700">Medium 35–70%</span>
+                                    <span style="background:rgba(255,77,109,.12);color:var(--red);padding:5px 14px;border-radius:100px;font-size:13px;font-weight:700">High &gt;70%</span>
+                                </div>
+                            </div>
+                            <div class="model-item" style="grid-column:1/-1">
+                                <div class="model-key">TRAINING DATA</div>
+                                <div class="model-val" style="font-size:14px;color:var(--text-2);margin-top:4px;line-height:1.6;font-weight:400">
+                                    Seeded with 30 days × 24 hours of realistic occupancy history using time-of-day probability curves. Re-trains on every simulation step and manual slot update. Saved to <code style="font-family:var(--font-mono);font-size:12px;background:var(--border);padding:2px 6px;border-radius:4px">model.pkl</code>.
+                                </div>
+                            </div>
+                            <div class="model-item" style="grid-column:1/-1">
+                                <div class="model-key">NO THREADING</div>
+                                <div class="model-val" style="font-size:14px;color:var(--text-2);margin-top:4px;font-weight:400">
+                                    All simulation is <strong>API-triggered</strong>. The browser polls <code style="font-family:var(--font-mono);font-size:12px;background:var(--border);padding:2px 6px;border-radius:4px">/slots</code> every 8 s and
+                                    <code style="font-family:var(--font-mono);font-size:12px;background:var(--border);padding:2px 6px;border-radius:4px">/predict</code> every 12 s via <code style="font-family:var(--font-mono);font-size:12px;background:var(--border);padding:2px 6px;border-radius:4px">setInterval</code>.
+                                    Zero background threads on the server.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            <!-- /panelPrediction -->
+
+        </main>
+    </div>
+    <!-- /app-shell -->
+
+    <!-- ════════ RESERVE MODAL ════════ -->
+    <div class="modal-overlay" id="reserveModal" onclick="closeModal(event)">
+        <div class="modal-box">
+            <div class="modal-title">Reserve a Bay</div>
+            <div class="modal-sub" id="modalSub">Bay — · Zone —</div>
+            <div class="field">
+                <label>YOUR NAME</label>
+                <input id="rName" type="text" placeholder="Rahul Sharma" autocomplete="off" />
+            </div>
+            <div class="field">
+                <label>VEHICLE NUMBER</label>
+                <input id="rVehicle" type="text" placeholder="MH 01 AB 1234" autocomplete="off" />
+            </div>
+
+            <!-- PARKING TIME -->
+            <div class="field">
+                <label>PARKING TIME</label>
+                <input id="rTime" type="datetime-local" />
+            </div>
+
+            <!-- DURATION -->
+            <div class="field">
+                <label>DURATION</label>
+
+                <select id="rDuration">
+                <option value="30">30 Minutes</option>
+                <option value="60" selected>60 Minutes</option>
+                <option value="120">2 Hours</option>
+                <option value="180">3 Hours</option>
+                <option value="240">4 Hours</option>
+                <option value="480">8 Hours</option>
+                </select>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-confirm" onclick="confirmReserve()">✅ Confirm Reservation</button>
+                <button class="btn-dismiss" onclick="closeModal()">Cancel</button>
+            </div>
+            <p style="margin-top:14px;font-size:11px;color:var(--text-3);font-family:var(--font-mono)">Press Enter to confirm · Esc to dismiss</p>
+        </div>
+    </div>
+
+    <!-- ════════ TOAST ════════ -->
+    <div class="toast" id="toast"></div>
+
+    <script src="/static/js/dashboard.js"></script>
+    <script>
+        // Show menu button on mobile
+        if (window.innerWidth <= 960) {
+            const mb = document.getElementById("menuBtn");
+            if (mb) mb.style.display = "block";
+        }
+        // Update page title on nav
+        const _navTo = navTo;
+        navTo = function(s) {
+            _navTo(s);
+            const titles = {
+                Overview: "Overview",
+                Analytics: "Analytics",
+                Prediction: "AI Prediction"
+            };
+            document.getElementById("pageTitle").textContent = titles[s] || s;
+        };
+    </script>
+</body>
+
+</html> _navTo(s); const titles={Overview:"Overview",Analytics:"Analytics",Prediction:"AI Prediction"}; document.getElementById("pageTitle").textContent=titles[s]||s; };
+</script>
+</body>
+
+</html> if (window.innerWidth
+<=9 60) { const mb=d ocument.getElementById( "menuBtn"); if (mb) mb.style.display="block" ; } // Update page title on nav const _navTo=n avTo; navTo=f unction(s) { _navTo(s); const titles={ Overview: "Overview", Analytics: "Analytics", Prediction:
+    "AI Prediction" }; document.getElementById( "pageTitle").textContent=t itles[s] || s; }; </script>
+    </body>
+
+    </html> _navTo(s); const titles={Overview:"Overview",Analytics:"Analytics",Prediction:"AI Prediction"}; document.getElementById("pageTitle").textContent=titles[s]||s; };
+    </script>
+    </body>
+
+    </html>

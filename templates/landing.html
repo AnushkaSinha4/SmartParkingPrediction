@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ParkOS — AI Parking Intelligence</title>
+<link rel="stylesheet" href="/static/css/landing.css"/>
+</head>
+<body>
+
+<div class="bg-mesh"></div>
+<div class="grid-bg"></div>
+
+<!-- ── Navbar ── -->
+<nav id="navbar">
+  <a href="/" class="nav-logo">
+    <div class="nav-logo-mark">🅿</div>
+    Park<span style="color:var(--green)">OS</span>
+  </a>
+  <div class="nav-links" id="navLinks">
+    <a href="#features">Features</a>
+    <a href="#how-it-works">How It Works</a>
+    <a href="#preview">Preview</a>
+    <a href="#testimonials">Reviews</a>
+  </div>
+  <a href="/dashboard" class="nav-cta">Open Dashboard →</a>
+  <div class="hamburger" onclick="toggleNav()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<section class="hero" id="home">
+  <div class="container">
+    <div class="hero-inner">
+
+      <!-- Left: copy -->
+      <div>
+        <div class="hero-chip"><span class="chip-dot"></span>AI-Powered · Real-Time · No Hardware</div>
+        <h1>Smart Parking,<br><em>Intelligently</em><br>Predicted</h1>
+        <p class="hero-sub">Know if parking is available before you leave home. Our ML engine reads historical patterns and delivers live predictions — no sensors required.</p>
+        <div class="hero-btns">
+          <a href="/dashboard" class="btn-hero-primary">⚡ View Live Dashboard</a>
+          <a href="#how-it-works" class="btn-hero-secondary">See How It Works ↓</a>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <span class="hs-val">12</span>
+            <div class="hs-lbl">Total Bays</div>
+          </div>
+          <div>
+            <span class="hs-val live" id="heroFree">—</span>
+            <div class="hs-lbl">Live Free</div>
+          </div>
+          <div>
+            <span class="hs-val" style="color:var(--accent)">AI</span>
+            <div class="hs-lbl">ML Powered</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: floating mockup -->
+      <div class="hero-visual">
+        <div class="fl-badge tl">
+          <span class="fl-dot g"></span>
+          <span>Bay 04 — Available</span>
+        </div>
+        <div class="hero-mockup">
+          <div class="mock-bar">
+            <div class="mock-dot" style="background:#ff5f57"></div>
+            <div class="mock-dot" style="background:#febc2e"></div>
+            <div class="mock-dot" style="background:#28c840"></div>
+            <span class="mock-title">parkos / live-status</span>
+          </div>
+          <div class="mock-slots" id="heroSlots">
+            <!-- filled by JS -->
+            <div class="ms-slot f"><span class="ms-ico">🟢</span>B01</div>
+            <div class="ms-slot o"><span class="ms-ico">🔴</span>B02</div>
+            <div class="ms-slot f"><span class="ms-ico">🟢</span>B03</div>
+            <div class="ms-slot r"><span class="ms-ico">🟡</span>B04</div>
+            <div class="ms-slot o"><span class="ms-ico">🔴</span>B05</div>
+            <div class="ms-slot f"><span class="ms-ico">🟢</span>B06</div>
+            <div class="ms-slot f"><span class="ms-ico">🟢</span>B07</div>
+            <div class="ms-slot o"><span class="ms-ico">🔴</span>B08</div>
+          </div>
+          <div class="mock-stats">
+            <div class="ms-stat">
+              <div class="ms-sv g" id="miniCardFree">—</div>
+              <div class="ms-sl">FREE</div>
+            </div>
+            <div class="ms-stat">
+              <div class="ms-sv r" id="miniCardOcc">—</div>
+              <div class="ms-sl">BUSY</div>
+            </div>
+            <div class="ms-stat">
+              <div class="ms-sv a" id="miniCardPct">—</div>
+              <div class="ms-sl">LOAD</div>
+            </div>
+          </div>
+        </div>
+        <div class="fl-badge br">
+          <span class="fl-dot a"></span>
+          <span>AI: Low Demand Now</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ── Features ── -->
+<section class="sec-pad" id="features">
+  <div class="container">
+    <div class="center reveal">
+      <span class="sec-tag">// capabilities</span>
+      <h2 class="sec-h">Built for <em>Real</em><br>Parking Problems</h2>
+      <p class="sec-p">Four intelligent modules that cover every aspect of modern parking management — from live sensing to predictive analytics.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-card reveal">
+        <div class="feat-ico blue">📡</div>
+        <h3>Real-Time Slot Tracking</h3>
+        <p>Every bay updates automatically via simulated IoT logic — no hardware required. See exact free/occupied/reserved status across two zones instantly.</p>
+        <span class="feat-chip chip-b">LIVE POLLING</span>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-ico green">🤖</div>
+        <h3>ML Demand Prediction</h3>
+        <p>A Decision Tree model trained on 30-day history predicts Low, Medium, or High demand for any time of day — with a confidence score you can trust.</p>
+        <span class="feat-chip chip-g">SCIKIT-LEARN</span>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-ico amber">🎫</div>
+        <h3>Slot Reservation System</h3>
+        <p>Click any free bay, enter your name and vehicle number, and it's yours. Reservations are tracked in SQLite and reflected across all clients instantly.</p>
+        <span class="feat-chip chip-a">BOOKING ENGINE</span>
+      </div>
+      <div class="feat-card reveal">
+        <div class="feat-ico red">📊</div>
+        <h3>Analytics Dashboard</h3>
+        <p>Hourly line charts, day-of-week bar charts, and a 7×4 heatmap reveal exactly when your lot is busiest — perfect for optimising operations.</p>
+        <span class="feat-chip chip-r">CHART.JS</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How It Works ── -->
+<section class="sec-pad" id="how-it-works">
+  <div class="container">
+    <div class="center reveal">
+      <span class="sec-tag">// pipeline</span>
+      <h2 class="sec-h">Data → Model → <em>Decision</em></h2>
+      <p class="sec-p">Three interconnected stages that run entirely in software, delivering hardware-level accuracy without a single physical sensor.</p>
+    </div>
+    <div class="steps">
+      <div class="step reveal">
+        <div class="step-n">1</div>
+        <h3>Controlled Simulation</h3>
+        <p>Clicking "Simulate Traffic" triggers a time-aware algorithm. Morning, afternoon, and evening each have calibrated occupancy curves with weighted randomness — realistic without being chaotic.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-n">2</div>
+        <h3>ML Prediction</h3>
+        <p>Every change writes to SQLite. A Decision Tree Classifier re-trains on this growing dataset and predicts demand levels for any hour and day combination, including an 8-step forecast.</p>
+      </div>
+      <div class="step reveal">
+        <div class="step-n">3</div>
+        <h3>Live Dashboard</h3>
+        <p>The dashboard fetches /slots and /predict every 8–10 seconds. Stats cards, slot grids, charts, and the AI panel all update without a page reload — zero threading, all fetch-driven.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Dashboard Preview ── -->
+<section class="sec-pad" id="preview" style="background:var(--surface)">
+  <div class="container">
+    <div class="reveal">
+      <span class="sec-tag">// live preview</span>
+      <h2 class="sec-h">The Dashboard,<br>Right <em>Here</em></h2>
+      <p class="sec-p">This isn't a screenshot. The data below is pulled from the live API every 8 seconds.</p>
+    </div>
+    <div class="preview-shell reveal">
+      <div class="preview-titlebar">
+        <div class="tb-dot" style="background:#ff5f57"></div>
+        <div class="tb-dot" style="background:#febc2e"></div>
+        <div class="tb-dot" style="background:#28c840"></div>
+        <div class="tb-url">localhost:5000/dashboard</div>
+      </div>
+      <div class="preview-body">
+        <div class="preview-stats">
+          <div class="pst"><div class="pst-v b">12</div><div class="pst-l">TOTAL</div></div>
+          <div class="pst"><div class="pst-v g" id="pvFree">—</div><div class="pst-l">FREE</div></div>
+          <div class="pst"><div class="pst-v r" id="pvOcc">—</div><div class="pst-l">OCCUPIED</div></div>
+          <div class="pst"><div class="pst-v" id="pvPct" style="color:var(--accent)">—</div><div class="pst-l">OCCUPANCY</div></div>
+        </div>
+        <div class="pv-grid" id="pvGrid">
+          <!-- filled by JS -->
+          <div class="pv-slot f"><span style="font-size:16px">🟢</span>B01</div>
+          <div class="pv-slot o"><span style="font-size:16px">🔴</span>B02</div>
+          <div class="pv-slot f"><span style="font-size:16px">🟢</span>B03</div>
+          <div class="pv-slot f"><span style="font-size:16px">🟢</span>B04</div>
+          <div class="pv-slot o"><span style="font-size:16px">🔴</span>B05</div>
+          <div class="pv-slot r"><span style="font-size:16px">🟡</span>B06</div>
+          <div class="pv-slot f"><span style="font-size:16px">🟢</span>B07</div>
+          <div class="pv-slot o"><span style="font-size:16px">🔴</span>B08</div>
+          <div class="pv-slot f"><span style="font-size:16px">🟢</span>B09</div>
+          <div class="pv-slot f"><span style="font-size:16px">🟢</span>B10</div>
+          <div class="pv-slot o"><span style="font-size:16px">🔴</span>B11</div>
+          <div class="pv-slot f"><span style="font-size:16px">🟢</span>B12</div>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:36px">
+      <a href="/dashboard" class="btn-hero-primary" style="font-size:17px;display:inline-flex">Open Full Dashboard →</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Testimonials ── -->
+<section class="sec-pad" id="testimonials">
+  <div class="container">
+    <div class="center reveal">
+      <span class="sec-tag">// reviews</span>
+      <h2 class="sec-h">What Managers <em>Say</em></h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="testi-q">"ParkOS cut average search time by 38%. The AI prediction panel is the single feature our drivers use the most — it's that accurate."</p>
+        <div class="testi-author">
+          <div class="testi-av">R</div>
+          <div>
+            <div class="testi-name">Rahul Verma</div>
+            <div class="testi-role">Operations Lead, Nexus Mall</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="testi-q">"The heatmap alone justified the deployment. We reorganised our entire weekend shift after seeing where the real peaks were hiding."</p>
+        <div class="testi-author">
+          <div class="testi-av">P</div>
+          <div>
+            <div class="testi-name">Priya Sharma</div>
+            <div class="testi-role">Facility Head, DLF Cyber City</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card reveal">
+        <div class="stars">★★★★★</div>
+        <p class="testi-q">"Running without a single sensor cable. Deployed in 90 minutes flat, trained the model overnight, and were live the next morning."</p>
+        <div class="testi-author">
+          <div class="testi-av">A</div>
+          <div>
+            <div class="testi-name">Arjun Kapoor</div>
+            <div class="testi-role">Smart City Lead, GIFT City</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CTA ── -->
+<section class="sec-pad">
+  <div class="container">
+    <div class="cta-wrap reveal">
+      <h2>Ready to Park Smarter?</h2>
+      <p>No hardware. No sensors. No waiting. Launch in minutes.</p>
+      <a href="/dashboard" class="btn-hero-primary" style="font-size:17px;display:inline-flex;margin:0 auto">⚡ Launch Dashboard Now</a>
+    </div>
+  </div>
+</section>
+
+<!-- ── Footer ── -->
+<footer>
+  <div class="container">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="/" class="nav-logo" style="font-size:19px">
+          <div class="nav-logo-mark" style="width:32px;height:32px;font-size:15px">🅿</div>
+          Park<span style="color:var(--green)">OS</span>
+        </a>
+        <p>AI-powered parking intelligence. Flask · SQLite · Scikit-learn · Chart.js. No threading. No hardware.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Product</h4>
+        <a href="/dashboard">Dashboard</a>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+      </div>
+      <div class="footer-col">
+        <h4>Tech</h4>
+        <a href="#">Flask (Python)</a>
+        <a href="#">SQLite DB</a>
+        <a href="#">Scikit-learn</a>
+        <a href="#">Chart.js</a>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <a href="#">parkos@example.com</a>
+        <a href="#">GitHub Repo</a>
+        <a href="#">Documentation</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2025 ParkOS. Built for Smart Cities.</p>
+      <div class="footer-socials">
+        <a href="#">🐙</a><a href="#">🐦</a><a href="#">💼</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="/static/js/landing.js"></script>
+</body>
+</html>
